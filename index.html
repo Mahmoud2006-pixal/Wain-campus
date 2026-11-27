@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wain Campus | Lost & Found</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:#f5f7ff}
+header{padding:22px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #26304a}
+.logo{font-size:25px;font-weight:bold;color:#65d6bd}
+.logo span{color:white}
+nav a{color:#cbd5e1;text-decoration:none;margin-left:18px;font-size:14px}
+.hero{text-align:center;padding:65px 18px 35px}
+.hero h1{font-size:38px;margin:0 0 15px}
+.hero h1 span{color:#65d6bd}
+.hero p{color:#aab5ca;line-height:1.7}
+.search{max-width:550px;margin:25px auto;display:flex;gap:8px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #35415c;border-radius:9px;background:#151e32;color:white;font-size:15px}
+button{border:0;border-radius:9px;padding:13px 18px;background:#65d6bd;color:#071a20;font-weight:bold;cursor:pointer}
+.container{max-width:950px;margin:25px auto;padding:0 18px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.section-head h2{font-size:23px}
+.filters{display:flex;gap:8px;margin:20px 0}
+.filters button{background:#1b2940;color:white}
+.filters button.active{background:#65d6bd;color:#071a20}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.card{background:#151e32;border:1px solid #293752;border-radius:13px;padding:18px}
+.card .emoji{font-size:35px}
+.card h3{margin:12px 0 8px}
+.card p{color:#aab5ca;line-height:1.5;font-size:14px}
+.tag{font-size:12px;color:#65d6bd}
+.form-box{background:#151e32;padding:22px;border-radius:14px;border:1px solid #293752;margin:45px 0}
+.form-box input,.form-box select,.form-box textarea{margin:8px 0 14px}
+.form-box textarea{min-height:90px}
+footer{text-align:center;padding:30px;color:#8793aa;border-top:1px solid #26304a}
+.empty{color:#aab5ca;padding:25px;text-align:center;grid-column:1/-1}
+@media(max-width:500px){.hero h1{font-size:30px}nav a{margin-left:8px;font-size:12px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">Wain<span>Campus</span></div>
+<nav>
+<a href="#items">Explore</a>
+<a href="#report">Report Item</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Lost something? <span>Find your way.</span></h1>
+<p>A smarter way to reconnect lost belongings with their owners<br>across university campuses.</p>
+<div class="search">
+<input id="search" placeholder="Search for an item...">
+<button onclick="renderItems()">Search</button>
+</div>
+</section>
+
+<main class="container" id="items">
+<div class="section-head">
+<h2>Recent Reports</h2>
+<button onclick="document.getElementById('report').scrollIntoView({behavior:'smooth'})">+ Report Item</button>
+</div>
+
+<div class="filters">
+<button class="active" onclick="setFilter('All',this)">All</button>
+<button onclick="setFilter('Lost',this)">Lost</button>
+<button onclick="setFilter('Found',this)">Found</button>
+</div>
+
+<div class="grid" id="itemGrid"></div>
+
+<section class="form-box" id="report">
+<h2>Report a Lost or Found Item</h2>
+<form id="reportForm">
+<label>Report Type</label>
+<select id="type" required>
+<option value="Lost">I lost something</option>
+<option value="Found">I found something</option>
+</select>
+
+<label>Item Name</label>
+<input id="name" placeholder="e.g. Black wallet" required>
+
+<label>Category</label>
+<select id="category">
+<option>Electronics</option>
+<option>Personal Items</option>
+<option>Books</option>
+<option>Accessories</option>
+<option>Other</option>
+</select>
+
+<label>Location</label>
+<input id="location" placeholder="Where was it lost or found?" required>
+
+<label>Description</label>
+<textarea id="description" placeholder="Describe the item..." required></textarea>
+
+<button type="submit">Submit Report</button>
+</form>
+</section>
+</main>
+
+<footer>
+Wain Campus © 2026 — Helping belongings find their way home.
+</footer>
+
+<script>
+let items=[
+{type:"Lost",name:"Black Wallet",category:"Personal Items",location:"University Library",description:"A black wallet reported missing."},
+{type:"Found",name:"Wireless Earbuds",category:"Electronics",location:"Main Building",description:"A pair of wireless earbuds was found."},
+{type:"Lost",name:"Blue Notebook",category:"Books",location:"Lecture Hall 2",description:"A blue notebook with study notes."}
+];
+
+let currentFilter="All";
+
+function setFilter(filter,button){
+currentFilter=filter;
+document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+renderItems();
+}
+
+function renderItems(){
+let query=document.getElementById("search").value.toLowerCase();
+let filtered=items.filter(item=>
+(currentFilter==="All"||item.type===currentFilter)&&
+(item.name+" "+item.category+" "+item.location).toLowerCase().includes(query)
+);
+
+let grid=document.getElementById("itemGrid");
+grid.innerHTML="";
+
+if(filtered.length===0){
+grid.innerHTML='<div class="empty">No matching reports found.</div>';
+return;
+}
+
+filtered.forEach(item=>{
+let card=document.createElement("article");
+card.className="card";
+let emoji=item.category==="Electronics"?"🎧":
+item.category==="Books"?"📚":
+item.category==="Personal Items"?"👛":"📦";
+
+let title=document.createElement("h3");
+title.textContent=item.name;
+let description=document.createElement("p");
+description.textContent=item.description;
+let location=document.createElement("p");
+location.textContent="📍 "+item.location;
+let tag=document.createElement("div");
+tag.className="tag";
+tag.textContent=item.type+" • "+item.category;
+
+let icon=document.createElement("div");
+icon.className="emoji";
+icon.textContent=emoji;
+
+card.append(icon,tag,title,description,location);
+grid.appendChild(card);
+});
+}
+
+document.getElementById("reportForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+items.unshift({
+type:document.getElementById("type").value,
+name:document.getElementById("name").value,
+category:document.getElementById("category").value,
+location:document.getElementById("location").value,
+description:document.getElementById("description").value
+});
+
+this.reset();
+renderItems();
+document.getElementById("items").scrollIntoView({behavior:"smooth"});
+alert("Report added successfully!");
+});
+
+renderItems();
+</script>
+</body>
+</html>
